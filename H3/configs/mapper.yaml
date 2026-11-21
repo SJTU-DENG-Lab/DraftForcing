@@ -1,0 +1,31 @@
+# Released Sol Conv3D architecture and published two-stage objective.
+# Only Wan/H3 input/output channels and geometry are adapted.
+base_config: model.yaml
+mapper_architecture: sol_h3_conv
+mapper_width: 752
+mapper_blocks: 22
+mapper_expansion: 2
+mapper_groups: 16
+mapper_mixed_precision: true
+mapper_gradient_checkpointing: true
+mapper_max_grad_norm: 1.0
+mapper_decoder_checkpointing: true
+mapper_objective: sol_paper_recipe_v2
+mapper_label_posterior: mode
+mapper_mode_cache: my/dataset/h3_wan_mapper_sol_modes
+mapper_affine_ridge: 1.0e-4  # Paper specifies ridge, not its coefficient.
+
+# Initial latent pretraining details are not published; retain v1's budget.
+mapper_latent_steps: 20000
+mapper_lr: 2.0e-4
+mapper_save_every: 1000
+# Sol-H3 arXiv:2609.35110v1 Appendix A: two decoder-aware phases.
+mapper_decoder_1_steps: 2500
+mapper_decoder_2_steps: 5000
+mapper_decoder_lr: 8.0e-5
+mapper_decoder_weight_decay: 0.0
+mapper_decoder_warmup_steps: [100, 150]
+mapper_decoder_min_lr_ratio: 0.05
+# Eight DDP ranks x one chunk/rank x four accumulation steps = global 32.
+gradient_accumulation_steps: 4
+mapper_split: stable_hash_98_1_1

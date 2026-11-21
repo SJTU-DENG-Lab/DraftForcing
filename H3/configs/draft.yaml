@@ -1,0 +1,39 @@
+# Geometry/mapper remain H3-specific; all original draft training parameters
+# below are inherited directly from the final32 reference, not redefined.
+base_config: [model.yaml, ../../14B/configs/draft.yaml]
+# Overrides the v9 base, which sets live_target_commit. Saved h3_hidden is enough.
+target_history_source: offline_features
+# Offline history is a disk dequantize. Training rebuilds K/V every step, so
+# reusing one prefix across noise draws does not skip that forward.
+target_kv_reuse_steps: 1
+data_path: my/dataset/h3_wan_speculative
+num_frames: 141
+chunk_size: 5
+target_layers: [8, 20, 32, 44]
+target_dim: 5376
+# h3-fusion: native-grid shared adapter, residual pixel shuffle, independent
+# token-adaptive v9 fusion and residual MLP on every retained Wan block.
+history_fusion: enhanced_v1
+h3_adapter_dim: 384
+h3_adapter_expansion: 2
+h3_adapter_temporal_kernel: 3
+h3_gate_dim: 128
+h3_fusion_mlp_dim: 384
+h3_fusion_gradient_checkpointing: true
+# Use the trained Sol mapper from 02_train_mapper_sol.sh. These model settings
+# match config_mapper_sol.yaml; its optimizer/budgets must not override final32.
+mapper_architecture: sol_h3_conv
+mapper_width: 752
+mapper_blocks: 22
+mapper_expansion: 2
+mapper_groups: 16
+mapper_mixed_precision: true
+mapper_gradient_checkpointing: true
+mapper_frozen: true
+# Mapping error still supervises Draft through the fixed mapper. A clean-latent
+# anchor cannot update a frozen mapper, so it is excluded from the objective.
+mapper_loss_weight: 1.0
+mapper_anchor_weight: 0.0
+max_steps: 10000
+# Step 0 uses weight 0. Step 2000 reaches alpha_pixel_lpips; later steps stay there.
+lpips_warmup_steps: 2000

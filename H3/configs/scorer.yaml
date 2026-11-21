@@ -1,0 +1,16 @@
+base_config: [draft.yaml, ../../14B/configs/scorer.yaml]
+# Reuse Anchor Gap topology, loss, optimizer and global on-policy update cadence.
+# H3 adaptation: five latent frames per chunk, live H3 history, frozen Sol mapper.
+target_history_source: live_target_commit
+prompt_dataset_path: my/dataset/h3_wan_speculative
+lr_scheduler: constant
+noise_pairing: haar_gaussian_v1
+sampling_seed_policy: chunk_rng_replay_v1
+# Match the deployed v9-new policy in BOTH training and inference.
+score_accept_threshold: 0.25
+draft_chunks_after_target: all
+scorer_rmse_budget: 1.6
+scorer_rmse_budget_mode: next_target
+# Rollout steps, not optimizer updates. A checkpoint lands every 20 videos.
+max_steps: 1000
+save_every: 20

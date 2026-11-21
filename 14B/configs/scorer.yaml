@@ -1,0 +1,26 @@
+# v4 labels/loss with two independent attention branches and anchor-query gap.
+scorer_training_version: v4_anchor_gap
+scorer_architecture: v4_anchor_gap
+current_input_type: hidden_state
+score_variant: quantile_score_delta
+draft_layer: -1
+hidden_dim: 256
+num_heads: 8
+pooled_height: 5
+pooled_width: 8
+eps: 0.000001
+score_delta_loss_weight: 0.0
+score_accept_threshold: 0.5
+prompt_dataset_path: my/dataset/self_forcing_v9_draft-final_live_10k
+draft_chunks_after_target: all
+framewise_acceptance: false
+target_draft_steps: 0
+draft_proposals_per_update: 1
+seed: 0
+max_steps: 10000
+save_every: 50
+log_every: 1
+lr: 0.0001
+betas: [0.9, 0.999]
+weight_decay: 0.01
+grad_clip_norm: 1.0

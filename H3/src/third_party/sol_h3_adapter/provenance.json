@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/NVlabs/Sana",
+  "commit": "144085566a866f9784f3798d4c8d1603f3adbccf",
+  "source_directory": "models/minimax_h3/Sol-H3-Spark/runtime/stage2_ops/h3_ltx_adapter",
+  "files": {
+    "model.py": {
+      "url": "https://github.com/NVlabs/Sana/blob/144085566a866f9784f3798d4c8d1603f3adbccf/models/minimax_h3/Sol-H3-Spark/runtime/stage2_ops/h3_ltx_adapter/model.py",
+      "sha256": "f7a894a571197af2057de604916daadba3fe4b488474b5865cf1a4745a4c48ba"
+    },
+    "geometry.py": {
+      "url": "https://github.com/NVlabs/Sana/blob/144085566a866f9784f3798d4c8d1603f3adbccf/models/minimax_h3/Sol-H3-Spark/runtime/stage2_ops/h3_ltx_adapter/geometry.py",
+      "sha256": "6ed4ff18ed60faa4038c7e31d436640f33854471ab0362436ac64cf68f65f419"
+    },
+    "constants.py": {
+      "url": "https://github.com/NVlabs/Sana/blob/144085566a866f9784f3798d4c8d1603f3adbccf/models/minimax_h3/Sol-H3-Spark/runtime/stage2_ops/h3_ltx_adapter/constants.py",
+      "sha256": "fc58ee14f66d845213029e154c47633003f4eafc6a6408d9638acecb069f680a"
+    },
+    "adapter.py": {
+      "url": "https://github.com/NVlabs/Sana/blob/144085566a866f9784f3798d4c8d1603f3adbccf/models/minimax_h3/Sol-H3-Spark/runtime/stage2_ops/h3_ltx_adapter/adapter.py",
+      "sha256": "a0b6c08ca3ddc5ba79c6348a78f09c49fa07a9b556ae18677347275f65ab0a5f"
+    },
+    "__init__.py": {
+      "url": "https://github.com/NVlabs/Sana/blob/144085566a866f9784f3798d4c8d1603f3adbccf/models/minimax_h3/Sol-H3-Spark/runtime/stage2_ops/h3_ltx_adapter/__init__.py",
+      "sha256": "c200de6b2632edb6f5f87908af707d4599411ae8c51ca2440d46c9dce167ee19"
+    }
+  }
+}

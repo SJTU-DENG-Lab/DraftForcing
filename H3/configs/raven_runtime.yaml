@@ -1,0 +1,224 @@
+# Validation-only RAVEN-H3 trial used by all three modes (joint / video_only /
+# av_complete).  Do not edit the generated copies; edit this template or the
+# environment variables read by scripts/render_config.py.
+#
+# Placeholders (double-underscore upper-case tokens) are filled by scripts/render_config.py.
+
+entry:
+  module: common.engine
+  class_name: BaseEngine
+
+logging:
+  plugins:
+    - module: common.plugin.wandb
+      class_name: WandbPlugin
+      mode: offline
+
+validation:
+  validate_ema: false
+  seed: __SEED__
+  num_frames: __NUM_FRAMES__
+  height: __HEIGHT__
+  width: __WIDTH__
+  fps: 24
+  nrow: 1
+  crf: 18
+  save_grid: false
+  prompt_path: __PROMPT_FILE__
+  num_prompts: __NUM_PROMPTS__
+  batch_size: 1
+
+engine:
+  up_size:
+    train: __UP_SIZE__
+    validation: __UP_SIZE__
+
+diffusion:
+  sampling_timesteps:
+    module: common.diffusion.timestep.sampling.trailing
+    class_name: TrailingSamplingTimesteps
+    args:
+      T: 1.0
+      num_sampling_steps: 4
+      shift: 12.0
+  audio_sampling_timesteps:
+    module: common.diffusion.timestep.sampling.trailing
+    class_name: TrailingSamplingTimesteps
+    args:
+      T: 1.0
+      num_sampling_steps: 4
+      shift: 3.0
+  # Audio grid used ONLY by av_complete (video-conditioned audio).  Fewer steps
+  # than 4 make the decoupled audio cheaper at some quality cost.
+  v2a_audio_sampling_timesteps:
+    module: common.diffusion.timestep.sampling.trailing
+    class_name: TrailingSamplingTimesteps
+    args:
+      T: 1.0
+      num_sampling_steps: __V2A_STEPS__
+      shift: 3.0
+  schedule:
+    module: common.diffusion.schedule.lerp
+    class_name: LinearInterpolationSchedule
+    args:
+      T: 1.0
+      pred_type: x_0
+  sampler:
+    module: common.diffusion.sampler.consistency
+    class_name: ConsistencySampler
+    args: {}
+
+distributed:
+  up_size: [__UP_SIZE__]
+
+persistence:
+  proj_name: h3_av_modes___AV_MODE__
+  output_dir: __OUTPUT_DIR__
+
+data:
+  module: __DATA_MODULE__
+  class_name: __DATA_CLASS__
+  num_workers: 2
+  prefetch_factor: 2
+  pin_memory: true
+  args:
+    tokenizer_path: __MODELS_DIR__/MiniMax-H3/FL2VA/tokenizer
+    max_seqlen: 59464
+    max_seqlen_per_sample: 59464
+    max_retries: 5
+    sync_group_size: 1
+    height: __HEIGHT__
+    width: __WIDTH__
+    num_frames: __NUM_FRAMES__
+    video_latent_channels: 24
+    audio_latent_channels: 32
+    spatial_vae_stride: 16
+    sink: 2
+    window_size: 2
+
+meta_model:
+  module: projects.minimax_h3.meta_models.causal_minimax_h3_av_modes
+  class_name: CausalMiniMaxH3AVModes
+  av_mode: __AV_MODE__
+  video_provider: __VIDEO_PROVIDER__
+  latent_dump_dir: __LATENT_DUMP_DIR__
+  video_latents_dir: __VIDEO_LATENTS_DIR__
+  stats_dir: __STATS_DIR__
+
+models:
+  backbone:
+    module: projects.minimax_h3.modeling.build
+    class_name: MiniMaxH3CausalX0DiTSP
+    meta_init: true
+    args:
+      __inherit__: projects/minimax_h3/configs/dit.yaml
+    weight:
+      module: projects.minimax_h3.modeling.weights
+      class_name: MiniMaxH3WeightLoader
+      path: __MODELS_DIR__/MiniMax-H3/FL2VA/transformer/model.safetensors.index.json
+    runtime:
+      training: false
+      requires_grad: false
+      param_dtype: bfloat16
+    placement:
+      weight_dtype: float32
+      plugins:
+        - module: projects.minimax_h3.modeling.fp32_placement
+          class_name: MiniMaxH3FP32ModulePlacement
+      fsdp:
+        wrap_modules: [CausalMiniMaxH3DiTBlock]
+        param_dtype: null
+        reduce_dtype: float32
+        cast_forward_inputs: false
+        shard_size: __SHARD_SIZE__
+        cpu_offload: true
+    adapter:
+      r: 128
+      lora_alpha: 128
+      weight: __MODELS_DIR__/mvp-lab/MiniMax-H3-RAVEN-Streaming-LoRA/minimax_h3_raven_streaming_lora_4nfe_preview.safetensors
+      target_modules:
+        - qkv_proj
+        - out_proj
+        - fc1
+        - fc2
+        - linear
+        - condition_proj
+        - video_patch_proj
+        - audio_patch_proj
+        - video_out
+        - audio_out
+        - proj_in
+        - proj_out
+      custom_module_mapping:
+        - source:
+            module: projects.minimax_h3.modeling.transformer.model
+            class_name: _Linear
+          target:
+            module: projects.minimax_h3.modeling.lora
+            class_name: MiniMaxH3LoraLinear
+
+  text_encoder:
+    module: projects.minimax_h3.modeling.text_encoder
+    class_name: MiniMaxH3TextEncoder
+    instantiate:
+      module: common.model.instantiate
+      class_name: FromPretrainedInstantiate
+    args:
+      pretrained_model_name_or_path: __MODELS_DIR__/MiniMax-H3/FL2VA/text_encoder
+      hidden_layer: 50
+      torch_dtype: bfloat16
+      low_cpu_mem_usage: true
+    runtime:
+      training: false
+      requires_grad: false
+      param_dtype: bfloat16
+    placement:
+      weight_dtype: bfloat16
+      fsdp:
+        wrap_modules: [Qwen3VLTextDecoderLayer, Qwen3VLVisionBlock]
+        param_dtype: bfloat16
+        reduce_dtype: float32
+        shard_size: __SHARD_SIZE__
+        cpu_offload: true
+
+  video_vae:
+    module: projects.minimax_h3.modeling.build
+    class_name: MiniMaxH3VideoVAE
+    meta_init: false
+    args:
+      __inherit__: projects/minimax_h3/configs/video_vae.yaml
+    weight:
+      path: __MODELS_DIR__/MiniMax-H3/FL2VA/video_vae/source/model.safetensors
+    runtime:
+      training: false
+      requires_grad: false
+      param_dtype: float16
+      plugins:
+        - module: common.plugin.autocast
+          class_name: AutocastNoGradWrapper
+          functions: [decode_base]
+          grad_enabled: false
+          autocast:
+            enabled: true
+            dtype: float16
+    placement:
+      weight_dtype: float32
+
+  # Still loaded in video_only mode: the stock validation loop reads
+  # ``models["audio_vae"].sample_rate`` when it writes the mp4.
+  audio_vae:
+    module: projects.minimax_h3.modeling.build
+    class_name: MiniMaxH3AudioVAE
+    meta_init: false
+    args:
+      __inherit__: projects/minimax_h3/configs/audio_vae.yaml
+    weight:
+      module: projects.minimax_h3.modeling.weights
+      class_name: MiniMaxH3AudioVAEWeightLoader
+      path: __MODELS_DIR__/MiniMax-H3/audio_vae/diffusion_pytorch_model.safetensors
+    runtime:
+      training: false
+      requires_grad: false
+      param_dtype: float32
+    placement:
+      weight_dtype: float32

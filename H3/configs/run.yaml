@@ -1,0 +1,64 @@
+# Paths are relative to the repository root. null keeps each script's default.
+common:
+  GPU_IDS: null               # e.g. "0,1"
+  DRAFT_FORCING_DIR: ../checkpoint/Draft_Forcing
+  H3_MODELS_DIR: null          # defaults to my/models/h3 (see model.yaml)
+
+dataset:
+  CONFIG: null               # optional override of the stage YAML
+  NUM_PROMPTS: 5000
+  RAW_PROMPT_FILE: my/prompts/vidprom_filtered_extended.txt
+  OUTPUT: null
+  BASE_SEED: 0
+
+mapper:
+  CONFIG: null               # optional override of the stage YAML
+  STAGE: both                 # latent, decoder_1 and decoder_2
+  RESUME: latest
+  OUTPUT: null
+
+draft:
+  CONFIG: null               # optional override of the stage YAML
+  MAPPER_INIT: null            # mapper checkpoint at the end of decoder_1
+  RESUME: latest
+  OUTPUT: null
+
+scorer:
+  CONFIG: null               # optional override of the stage YAML
+  CHECKPOINT: latest           # use the same frozen Draft for later inference
+  RESUME: latest
+  OUTPUT: null
+
+export:
+  TRAINING_CHECKPOINT: null
+  FINAL_CHECKPOINT: null
+  CUDA_VISIBLE_DEVICES: null
+
+moviegen128:
+  # Sampling defaults also used by infer and infer exported.
+  <<: &inference_defaults
+    CONFIG: H3/configs/draft.yaml
+    BASE_SEED: 0
+    SCORER_THRESHOLD: 0.25
+    DRAFT_BLOCKS: null         # all with a scorer. Fixed-K inference defaults to 3.
+    SCORER_RMSE_BUDGET: 3.0
+    SCORER_RMSE_BUDGET_MODE: next_target
+  CHECKPOINT: null
+  SCORER_CHECKPOINT: null
+  VBENCH_GPU_IDS: "0"
+  PROMPT_FILE: evaluation/causvid_competition/prompts/moviegen_short_prompt_list_128.txt
+  EXPECTED_PROMPT_COUNT: 128
+  TARGET_MODEL: null
+  SCORER_MODEL: null
+  SUMMARY: null
+
+infer:
+  <<: *inference_defaults
+  PROMPT_INDEX: 0
+  PROMPTS_FILE: null
+  SEED: null                  # null uses the shared BASE_SEED
+  NUM_SAMPLES: null           # null generates one sample per worker
+  CHECKPOINT: null            # null selects the published Draft
+  SCORER_CHECKPOINT: null
+  USE_SCORER: 1
+  OUTPUT: null

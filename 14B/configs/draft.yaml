@@ -1,0 +1,85 @@
+# v9 heterogeneous 1.3B draft, trained with LoRA rather than full attention
+# fine-tuning.  Keep this file together with its checkpoints: adapter settings
+# are part of the checkpoint architecture and inference validates them.
+target_history_source: live_target_commit
+# target_history_source: offline_features
+data_path: my/dataset/self_forcing_v9_draft-final_live_10k
+num_frames: 21
+chunk_size: 3
+
+target_layers: [4, 12, 20, 28, 36]
+target_dim: 5120
+draft_dim: 1536
+draft_layer_stride: 1
+target_feature_storage: int8_per_channel
+positions_per_sample: 6
+# Amortize one frozen 14B target KV replay over independent timestep/noise
+# draft updates.  1 preserves the original behavior.
+target_kv_reuse_steps: 4
+
+# LoRA policy from docs/lora:
+# - Q/K/V/O of each reused draft self-attention have independent LoRA adapters.
+# - target-history context K/V have a second, independent LoRA adapter family;
+#   they start from each block's own pretrained K/V but do not share adapters
+#   with the normal draft Q/K/V/O projections.
+# - the new v9 fusion (layer logits and 5120->1536 projection) is full-train.
+# - ``enhanced_lora: true`` additionally gives MLP fc1/fc2 independent LoRA
+#   and adds a zero-init, trainable AdaLN/modulation delta per retained block.
+#   It still keeps the MLP bases, text cross-attention, patch/time/text
+#   embeddings, output head, and RMSNorms frozen.
+adapter_type: lora
+trainable_scope: attention
+self_attention_lora_rank: 32
+self_attention_lora_alpha: 32
+target_context_lora_rank: 32
+target_context_lora_alpha: 32
+lora_dropout: 0.0
+# false keeps the established attention/context-only LoRA architecture.
+enhanced_lora: false
+# Used only with enhanced_lora: true. These are rank/alpha for ffn[0] (fc1)
+# and ffn[2] (fc2) in every retained draft block.
+mlp_lora_rank: 32
+mlp_lora_alpha: 32
+freeze_draft_interfaces: true
+gradient_checkpointing: true
+
+timestep_shift: 5.0
+fixed_timestep: -1
+shared_timestep_per_chunk: true
+# false: preserve continuous shifted-time sampling.  true: uniformly sample
+# only the four logical inference_draft_denoising_steps listed below.  When
+# inference_draft_warp_denoising_steps is true, training applies the same
+# FlowMatch timestep warp as the inference pipeline.
+sample_inference_draft_timesteps_only: true
+use_saved_generation_noise: false
+flow_loss_weight: 1.0
+delta_loss_weight: 0.5
+motion_loss_boost: 0.0
+# PS-SR's frozen-VAE pixel MSE + per-frame VGG-LPIPS clarity objective.
+# Set both to 0.0 to recover the former latent-only objective.
+alpha_pixel_l2: 0.0
+alpha_pixel_lpips: 2.0
+pixel_loss_crop_h: 20
+pixel_loss_crop_w: 20
+
+inference_target_denoising_steps: [1000, 937, 833, 625, 0]
+inference_target_warp_denoising_steps: false
+inference_draft_denoising_steps: [1000, 750, 500, 250]
+inference_draft_warp_denoising_steps: true
+
+mixed_precision: true
+seed: 42
+batch_size: 1
+gradient_accumulation_steps: 1
+# Asynchronous host loading overlaps the next trajectory read with GPU work.
+data_prefetch_workers: 2
+pin_memory: true
+lr: 2.0e-4
+lr_scheduler: cosine
+warmup_ratio: 0.00000001
+betas: [0.9, 0.95]
+weight_decay: 0.01
+max_grad_norm: 1.0
+max_steps: 100000
+log_every: 10
+save_every: 500

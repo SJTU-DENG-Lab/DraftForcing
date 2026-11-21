@@ -1,0 +1,65 @@
+# Paths are relative to the repository root. null keeps each script's default.
+# An empty SCORER_THRESHOLD uses the value saved in the scorer checkpoint.
+# EARLY_STOP=1 opts into the score-drop rule for whole-chunk scorer runs.
+common:
+  GPU_IDS: null                # e.g. "0,1" for training and batch evaluation
+  DRAFT_FORCING_DIR: ../checkpoint/Draft_Forcing
+
+dataset:
+  CONFIG: null               # optional override of the stage YAML
+  NUM_PROMPTS: 10000
+  RAW_PROMPT_FILE: my/prompts/vidprom_filtered_extended.txt
+  OUTPUT: null
+
+draft:
+  CONFIG: null               # optional override of the stage YAML
+  RESUME: null
+  OUTPUT: null
+
+export:
+  TRAINING_CHECKPOINT: null   # null selects the latest Draft checkpoint
+  FINAL_CHECKPOINT: null      # destination for the merged Draft
+  CUDA_VISIBLE_DEVICES: null
+
+scorer:
+  CONFIG: null               # optional override of the stage YAML
+  MODEL_CONFIG: null
+  FINAL_CHECKPOINT: null      # the frozen Draft to train against
+  RESUME: null
+  OUTPUT: null
+
+dynamic:
+  # Sampling defaults also used by infer and vbench.
+  <<: &inference_defaults
+    SCORER_THRESHOLD: 0.25
+    SCORER_BRANCHES: all
+    DRAFT_CHUNKS_AFTER_TARGET: all
+    TARGET_DRAFT_STEPS: 0
+    SCORER_RMSE_BUDGET: 1.6
+    SCORER_RMSE_BUDGET_MODE: next_target
+    EARLY_STOP: 0
+    BASE_SEED: 0
+  CONFIG: null               # optional override of the stage YAML
+  MODEL_NAME: null
+  FINAL_CHECKPOINT: null
+  SCORER_CHECKPOINT: null
+  EXPECTED_PROMPT_COUNT: 100
+  NUM_PROMPTS: 0              # 0 runs all prompts. Use 8 for a smoke test.
+  NUM_SAMPLES: 1
+
+infer:
+  <<: *inference_defaults
+  CONFIG: null               # optional override of the stage YAML
+  CUDA_VISIBLE_DEVICES: null   # single GPU, implementation default 7
+  PROMPT_INDEX: 0
+  SEED: null                  # null uses the shared BASE_SEED
+  FINAL_CHECKPOINT: null      # null selects the published Draft
+  SCORER_CHECKPOINT: null     # "" selects fixed K, "latest" selects the newest local scorer
+  OUTPUT: null
+
+vbench:
+  <<: *inference_defaults
+  CONFIG: null               # optional override of the stage YAML
+  MODEL_NAME: null
+  FINAL_CHECKPOINT: null
+  SCORER_CHECKPOINT: null

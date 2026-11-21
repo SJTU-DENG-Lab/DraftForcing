@@ -1,0 +1,26 @@
+\def\confName{CVPR}
+\def\confYear{2027}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{Draft Forcing: Target-guided Speculative Drafting and Learned Verifier for Autoregressive Video Generation}
+
+%%%%%%%%% AUTHORS - PLEASE UPDATE
+\author{%
+Chenkai Xu\textsuperscript{1,*}\quad
+Yuji Ren\textsuperscript{1,*}\quad
+Zihui Liu\textsuperscript{1}\quad
+Yijie Jin\textsuperscript{1}\\
+Yuhao Shen\textsuperscript{2}\quad
+Xin Wang\textsuperscript{3}\quad
+Yajing Chen\textsuperscript{3}\quad
+Keyang Luo\textsuperscript{3}\\
+Shengju Qian\textsuperscript{3}\quad
+Litong Gong\textsuperscript{4}\quad
+Tiezheng Ge\textsuperscript{4}\quad
+Zhijie Deng\textsuperscript{1,\dag}\\[6pt]
+{\small\textsuperscript{1}Shanghai Jiao Tong University\quad
+\textsuperscript{2}Zhejiang University}\\
+{\small\textsuperscript{3}LIGHTSPEED\quad
+\textsuperscript{4}Alibaba Group}\\[2pt]
+{\small\textsuperscript{*}Equal contribution\quad\textsuperscript{\dag}Corresponding author}%
+}
