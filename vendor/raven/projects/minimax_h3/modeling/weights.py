@@ -52,7 +52,7 @@ Usage -- in the trial YAML, on the model node that reads the released weights::
     weight:
       module: projects.minimax_h3.modeling.weights
       class_name: MiniMaxH3WeightLoader
-      path: /root/models/MiniMaxAI/MiniMax-H3/FL2VA/transformer/model.safetensors.index.json
+      path: my/models/h3/MiniMax-H3/FL2VA/transformer/model.safetensors.index.json
 """
 
 from typing import Any
