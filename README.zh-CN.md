@@ -92,9 +92,6 @@ python -m pip install --no-deps -r requirements.txt
 python -m pip install --no-build-isolation --no-deps flash-attn==2.8.3.post1
 ```
 
-> [!TIP]
-> H20 上的 BF16 推理若遇到 `SIGFPE`，可参考 [cuBLAS 兼容设置](docs/reproduction.zh-CN.md#h20-cublas-兼容设置)。
-
 ### 生成视频
 
 任选一个目标模型。`setup.sh inference` 会准备上游基础权重，并从 Hugging Face 下载配套的 Draft 和 Verifier。

@@ -94,9 +94,6 @@ python -m pip install --no-deps -r requirements.txt
 python -m pip install --no-build-isolation --no-deps flash-attn==2.8.3.post1
 ```
 
-> [!TIP]
-> See the [H20 cuBLAS workaround](docs/reproduction.md#h20-cublas-workaround) if BF16 inference exits with `SIGFPE`.
-
 ### Generate a video
 
 Choose one target. The `setup.sh inference` command prepares the upstream models and downloads the matching draft and verifier from Hugging Face.

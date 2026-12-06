@@ -149,20 +149,6 @@ SUMMARY="$smoke_dir/results.tsv" \
 
 </details>
 
-## H20 cuBLAS workaround
-
-If BF16 inference on H20 exits with `SIGFPE` using the bundled PyTorch CUDA 12.1 cuBLAS, preload the installed CUDA 12.8 cuBLAS libraries. This works for both 14B inference and two-GPU H3 inference. Set `cuda_lib` to the directory on your machine.
-
-```bash
-cuda_lib=/usr/local/cuda-12.8/targets/x86_64-linux/lib
-
-LD_PRELOAD="$cuda_lib/libcublasLt.so.12:$cuda_lib/libcublas.so.12" \
-  ./14B/infer.sh \
-    --gpu 0 \
-    --prompt "A red balloon drifts above a quiet cobblestone street." \
-    --output my/output/krea-14b.mp4
-```
-
 ## Repository layout
 
 | Path | Contents |
