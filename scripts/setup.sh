@@ -18,7 +18,7 @@ usage() {
   if [[ "$pipeline" == 14B ]]; then
     echo "  eval-full  Prepare full 16-dimension VBench, weights and prompt metadata."
   fi
-  echo "  release    Use local Draft and scorer files. Set MODELSCOPE_REPO to enable downloads."
+  echo "  release    Download the Draft and verifier from Hugging Face or reuse a local pair."
 }
 
 setup_eval() {
@@ -45,7 +45,24 @@ case "$stage" in
     source "$ROOT/scripts/release_weights.sh"
     select_release_checkpoints "$pipeline"
     if [[ -s "$release_draft" && -s "$release_scorer" &&
-          ( "$release_draft" == */SelfForcing14B_Draft.pt || "$release_draft" == */RAVEN-H3_Draft.pt ) ]]; then
+          ( -z "${MODELSCOPE_REPO:-}" || "$release_draft" == */"$release_draft_name" ) ]]; then
+      printf '%s checkpoints:\n  %s\n  %s\n' "$pipeline" "$release_draft" "$release_scorer"
+      exit 0
+    fi
+    if [[ -z "${MODELSCOPE_REPO:-}" ]]; then
+      if command -v hf >/dev/null 2>&1; then
+        hf_download=(hf download)
+      elif command -v huggingface-cli >/dev/null 2>&1; then
+        hf_download=(huggingface-cli download)
+      else
+        echo "Install requirements.txt to use the Hugging Face CLI." >&2
+        exit 1
+      fi
+      "${hf_download[@]}" "$release_repo" "$release_draft_name" "$release_scorer_name" \
+        --local-dir "$release_directory"
+      for file in "$release_draft_name" "$release_scorer_name"; do
+        [[ -s "$release_directory/$file" ]] || { echo "Missing checkpoint: $release_directory/$file" >&2; exit 1; }
+      done
       printf '%s checkpoints:\n  %s\n  %s\n' "$pipeline" "$release_draft" "$release_scorer"
       exit 0
     fi
@@ -69,11 +86,6 @@ case "$stage" in
     if (( ${#missing[@]} > 0 )); then
       if [[ "$pipeline" == H3 && -n "${H3_RELEASE_DIR:-}" ]]; then
         printf 'Expected H3 checkpoint pair at %s and %s\n' "$release_draft" "$release_scorer" >&2
-        exit 1
-      fi
-      if [[ -z "${MODELSCOPE_REPO:-}" ]]; then
-        printf 'Expected checkpoint pair at %s and %s. Set MODELSCOPE_REPO to download weights.\n' \
-          "$release_draft" "$release_scorer" >&2
         exit 1
       fi
       command -v modelscope >/dev/null 2>&1 || {

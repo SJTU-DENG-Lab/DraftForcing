@@ -1,4 +1,8 @@
-# Draft Forcing: Target-guided Speculative Drafting and Learned Verifier for Autoregressive Video Generation
+<div align="center">
+
+<h1><img src="assets/draft-forcing-logo.svg" width="660" alt="Draft Forcing"></h1>
+
+<p><strong>Target-guided Speculative Drafting and Learned Verifier for Autoregressive Video Generation</strong></p>
 
 Chenkai Xu<sup>1,*</sup>, Yuji Ren<sup>1,*</sup>, Zihui Liu<sup>1</sup>, Yijie Jin<sup>1</sup>, Yuhao Shen<sup>2</sup>, Xin Wang<sup>3</sup>, Yajing Chen<sup>3</sup>, Keyang Luo<sup>3</sup>, Shengju Qian<sup>3</sup>, Litong Gong<sup>4</sup>, Tiezheng Ge<sup>4</sup>, Zhijie Deng<sup>1,†</sup>
 
@@ -6,23 +10,46 @@ Chenkai Xu<sup>1,*</sup>, Yuji Ren<sup>1,*</sup>, Zihui Liu<sup>1</sup>, Yijie J
 
 <sup>*</sup> 共同第一作者 · <sup>†</sup> 通讯作者
 
-[English](README.md) · [快速开始](#快速开始) · [14B 检查点](https://modelscope.cn/models/xck132435/final-14B/files)
+[![arXiv](https://img.shields.io/badge/arXiv-2611.30328-b31b1b?logo=arxiv)](https://arxiv.org/abs/2611.30328)
+[![GitHub](https://img.shields.io/badge/GitHub-Code-181717?logo=github)](https://github.com/SJTU-DENG-Lab/DraftForcing)
+[![Krea 权重](https://img.shields.io/badge/Hugging%20Face-Krea%20Realtime%2014B-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B)
+[![RAVEN 权重](https://img.shields.io/badge/Hugging%20Face-RAVEN--H3-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3)
+
+[English](README.md) · [视频对比](#视频对比) · [快速开始](#快速开始) · [主要结果](#主要结果) · [BibTeX](README.md#citation)
+
+</div>
+
+## 项目演示
+
+[![播放 Draft Forcing 双语总览](assets/demos/draft-forcing-overview.jpg)](assets/demos/Draft-Forcing-bilingual.mp4)
+
+[观看双语总览（MP4）](assets/demos/Draft-Forcing-bilingual.mp4)
 
 Draft Forcing 使用 1.3B 草稿模型加速自回归视频生成。草稿模型读取目标模型在历史视频块上缓存的多层特征，提议下一个视频块。验证器在推测生成的轨迹上训练，预测提议与目标输出的一致程度。通过验证的块直接加入视频，其余块由目标模型重新生成。对于 RAVEN-H3，额外训练的 mapper 将草稿输出映射到目标模型的潜空间。
 
+## 发布计划
+
+- [x] **2026-12-06** · 提供 Krea Realtime 14B 和 RAVEN-H3 的基础 PyTorch 推理实现。
+- [ ] LightX2V 推理集成 · 筹备中。
+- [ ] SGLang 推理集成 · 筹备中。
+
 ## 视频对比
 
-**Krea Realtime 14B** · 男子穿过山溪。从左到右依次为纯 Target、每个 Target 块后固定接受一个草稿块的 Training-free Draft，以及 Draft Forcing。
+### Krea Realtime 14B · 红气球
 
-![三种方法生成的山溪场景同步对比](assets/demos/14b-comparison.gif)
+选自[论文图 1](https://arxiv.org/html/2611.30328v2#S0.F1)。从左到右依次为纯 Target、每个 Target 块后固定接受一个草稿块的 Training-free Draft，以及 Draft Forcing。
 
-原始 MP4 · [Target](assets/demos/14b-target.mp4) · [Training-free Draft](assets/demos/14b-training-free.mp4) · [Draft Forcing](assets/demos/14b-draft-forcing.mp4)
+[![论文中的红气球场景，三种方法同步对比](assets/demos/14b-comparison.gif)](assets/demos/14b-comparison.mp4)
 
-**RAVEN-H3** · 柯基在海滩上奔跑。左侧为纯 Target，右侧为 Draft Forcing。
+[对比 MP4](assets/demos/14b-comparison.mp4) · [Target](assets/demos/14b-target.mp4) · [Training-free Draft](assets/demos/14b-training-free.mp4) · [Draft Forcing](assets/demos/14b-draft-forcing.mp4)
 
-![Target 和 Draft Forcing 生成的海滩场景同步对比](assets/demos/h3-comparison.gif)
+### RAVEN-H3 · 海滩上的柯基
 
-原始 MP4 · [Target](assets/demos/h3-target.mp4) · [Draft Forcing](assets/demos/h3-draft-forcing.mp4)
+左侧为纯 Target，右侧为 Draft Forcing。
+
+[![Target 和 Draft Forcing 生成的海滩场景同步对比](assets/demos/h3-comparison.gif)](assets/demos/h3-comparison.mp4)
+
+[对比 MP4](assets/demos/h3-comparison.mp4) · [Target](assets/demos/h3-target.mp4) · [Draft Forcing](assets/demos/h3-draft-forcing.mp4)
 
 ## 主要结果
 
@@ -55,7 +82,7 @@ python -m pip install --no-build-isolation --no-deps flash-attn==2.8.3.post1
 python -m pip install modelscope
 ```
 
-`--no-deps` 保留实测环境的依赖版本，因为 VBench 和 OpenCLIP 声明的部分依赖范围与这份快照不同。安装 FlashAttention 时使用与 PyTorch 和 CUDA 工具链兼容的构建版本。ModelScope CLI 用于下载 MiniMax-H3 和两套发布检查点。运行完整 16 维 VBench 还需要安装与当前 PyTorch 和 CUDA 兼容的 Detectron2。
+`--no-deps` 保留实测环境的依赖版本，因为 VBench 和 OpenCLIP 声明的部分依赖范围与这份快照不同。安装 FlashAttention 时使用与 PyTorch 和 CUDA 工具链兼容的构建版本。ModelScope CLI 用于下载 MiniMax-H3 基础权重。运行完整 16 维 VBench 还需要安装与当前 PyTorch 和 CUDA 兼容的 Detectron2。
 
 多卡入口通常通过 `GPU_IDS=0,1` 选择 GPU。14B 单条推理和两套导出入口使用 `CUDA_VISIBLE_DEVICES=0`。H3 单条推理可用 `GPU_IDS=0 NUM_SAMPLES=1` 生成一个样本。每个 GPU 或协作组需要容纳对应模型。
 
@@ -71,19 +98,19 @@ LD_PRELOAD="$cuda_lib/libcublasLt.so.12:$cuda_lib/libcublas.so.12" \
 
 用发布检查点直接推理可按下面的顺序执行。已备齐的资源可以复用。要从头训练，按后文各流程的 `train.sh` 章节执行。
 
-默认从仓库根目录的相对路径 `../checkpoint/Draft_Forcing/` 加载以下检查点。可通过 `configs/run.yaml` 或环境变量中的 `DRAFT_FORCING_DIR` 指定其他目录。
+`setup.sh release` 从对应的 Hugging Face 仓库下载配套的 Draft 和 Verifier。可通过 `configs/run.yaml` 或环境变量中的 `DRAFT_FORCING_DIR` 指定其他目录。
 
-| 流程 | Draft | Scorer |
+| 流程 | Hugging Face | 仓库相对路径 |
 | --- | --- | --- |
-| 14B | `SelfForcing14B_Draft.pt` | `SelfForcing14B_Verifier.pt` |
-| H3 | `RAVEN-H3_Draft.pt` | `RAVEN-H3_Verifier.pt` |
+| 14B | [Draft_Forcing_Krea-Realtime-14B](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B) | `my/checkpoints/Draft_Forcing_Krea-Realtime-14B/` |
+| H3 | [Draft_Forcing_Raven-H3](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3) | `my/checkpoints/Draft_Forcing_Raven-H3/` |
 
 ### 用 14B 生成一条视频
 
 ```bash
 ./14B/setup.sh models
 ./14B/setup.sh prompts
-MODELSCOPE_REPO=xck132435/final-14B ./14B/setup.sh release
+./14B/setup.sh release
 CUDA_VISIBLE_DEVICES=0 ./14B/infer.sh
 ```
 
@@ -145,9 +172,9 @@ dynamic:
 | `prompts` | 下载 VidProm 到 `my/prompts/vidprom_filtered_extended.txt`，供 14B 数据构造和单条推理使用 | 下载同一份 VidProm，供 H3 数据构造使用 |
 | `eval` | 准备标准 16 维 VBench 权重，导出原始与扩写提示词、维度清单和 `VBench_full_info.json` | 准备 MovieGen/CausVid 打分所需的权重。128 条 MovieGen 提示词已随仓库提供 |
 | `eval-full` | 同 `eval` | — |
-| `release` | 检查本地 `SelfForcing14B_Draft.pt` 和 `SelfForcing14B_Verifier.pt`，也兼容旧的 ModelScope 权重缓存 | 检查本地 `RAVEN-H3_Draft.pt` 和 `RAVEN-H3_Verifier.pt`。配套 Sol mapper 已嵌入 Draft |
+| `release` | 从 Hugging Face 下载 `SelfForcing14B_Draft.pt` 和 `SelfForcing14B_Verifier.pt`，或复用完整的本地权重 | 从 Hugging Face 下载 `RAVEN-H3_Draft.pt` 和 `RAVEN-H3_Verifier.pt`，或复用完整的本地权重。配套 Sol mapper 已嵌入 Draft |
 
-基础模型位于 `my/models/` 和 `my/checkpoints/`，H3 官方模型默认位于 `my/models/h3/`，评测权重缓存位于 `my/cache/vbench_home/.cache/vbench/`。`release` 优先检查 `../checkpoint/Draft_Forcing/`。旧 ModelScope 权重默认缓存于 `my/checkpoints/final-14B/`，可用 `FINAL_14B_DIR` 指定 14B 权重目录，用 `H3_RELEASE_DIR` 指定 H3 发布检查点目录，用 `H3_MODELS_DIR` 指定 H3 官方模型缓存。
+基础模型位于 `my/models/` 和 `my/checkpoints/`，H3 官方模型默认位于 `my/models/h3/`，评测权重缓存位于 `my/cache/vbench_home/.cache/vbench/`。`release` 使用快速开始中的 Hugging Face 路径，兼容 `../checkpoint/Draft_Forcing/` 和旧 ModelScope 缓存中的完整权重组合。可用 `FINAL_14B_DIR` 指定 14B 权重目录，用 `H3_RELEASE_DIR` 指定 H3 发布检查点目录，用 `H3_MODELS_DIR` 指定 H3 官方模型缓存。
 
 ## 14B 脚本说明
 

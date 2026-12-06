@@ -1,4 +1,3 @@
-DRAFT_FORCING_DIR="${DRAFT_FORCING_DIR:-../checkpoint/Draft_Forcing}"
 H3_LEGACY_BUNDLE=h3_wan_sol_fusion_final32_draft8499_scorer539
 LEGACY_14B_SCORER_GLOB='discrepancy_head_step_0000699_*.pt'
 
@@ -12,27 +11,45 @@ find_legacy_14b_scorer() {
   printf '%s\n' "${matches[0]}"
 }
 
-# Public launchers enter the repository root before selecting checkpoints.
-# Keep the older download layout available for existing ModelScope caches.
+# Launchers resolve local paths from the repository root.
 select_release_checkpoints() {
-  local directory legacy_dir legacy_draft legacy_scorer
+  local repo_name override draft_name scorer_name legacy_local
+  local legacy_dir legacy_draft legacy_scorer
   legacy_dir="${FINAL_14B_DIR:-my/checkpoints/final-14B}"
   if [[ "$1" == H3 ]]; then
-    directory="${H3_RELEASE_DIR:-$DRAFT_FORCING_DIR}"
+    repo_name=Draft_Forcing_Raven-H3
+    override="${H3_RELEASE_DIR:-${DRAFT_FORCING_DIR:-}}"
+    draft_name=RAVEN-H3_Draft.pt
+    scorer_name=RAVEN-H3_Verifier.pt
     legacy_dir="${H3_RELEASE_DIR:-$legacy_dir/$H3_LEGACY_BUNDLE}"
-    release_draft="$directory/RAVEN-H3_Draft.pt"
-    release_scorer="$directory/RAVEN-H3_Verifier.pt"
     legacy_draft=draft_step_0008499.pt
     legacy_scorer="$legacy_dir/scorer_step_0000539.pt"
   else
-    directory="${FINAL_14B_DIR:-$DRAFT_FORCING_DIR}"
-    release_draft="$directory/SelfForcing14B_Draft.pt"
-    release_scorer="$directory/SelfForcing14B_Verifier.pt"
+    repo_name=Draft_Forcing_Krea-Realtime-14B
+    override="${FINAL_14B_DIR:-${DRAFT_FORCING_DIR:-}}"
+    draft_name=SelfForcing14B_Draft.pt
+    scorer_name=SelfForcing14B_Verifier.pt
     legacy_draft="${2:-draft_step_0022500_final.pt}"
     legacy_scorer="$(find_legacy_14b_scorer "$legacy_dir" || true)"
   fi
-  if [[ ! -f "$release_draft" && ! -f "$release_scorer" &&
-        -f "$legacy_dir/$legacy_draft" && -f "$legacy_scorer" ]]; then
+
+  release_repo="SJTU-DENG-Lab/$repo_name"
+  release_directory="${override:-my/checkpoints/$repo_name}"
+  release_draft_name="$draft_name"
+  release_scorer_name="$scorer_name"
+  release_draft="$release_directory/$draft_name"
+  release_scorer="$release_directory/$scorer_name"
+
+  if [[ -s "$release_draft" && -s "$release_scorer" ]]; then
+    return 0
+  fi
+  # Reuse a complete pair from an older installation without mixing sources.
+  legacy_local=../checkpoint/Draft_Forcing
+  if [[ -z "$override" && -s "$legacy_local/$draft_name" && -s "$legacy_local/$scorer_name" ]]; then
+    release_draft="$legacy_local/$draft_name"
+    release_scorer="$legacy_local/$scorer_name"
+  elif [[ ! -s "$release_draft" && ! -s "$release_scorer" &&
+          -s "$legacy_dir/$legacy_draft" && -s "$legacy_scorer" ]]; then
     release_draft="$legacy_dir/$legacy_draft"
     release_scorer="$legacy_scorer"
   fi
@@ -58,7 +75,7 @@ use_h3_release_weights() {
   select_release_checkpoints H3
   export CHECKPOINT="${CHECKPOINT:-$release_draft}"
   if [[ "$CHECKPOINT" == "$release_draft" || "$CHECKPOINT" -ef "$release_draft" ]]; then
-    [[ -f "$release_draft" ]] || { echo "Missing release Draft: $release_draft. Set DRAFT_FORCING_DIR, H3_RELEASE_DIR, or CHECKPOINT." >&2; return 1; }
+    [[ -f "$release_draft" ]] || { echo "Missing release Draft: $release_draft. Run H3/setup.sh release or set CHECKPOINT." >&2; return 1; }
     export SCORER_CHECKPOINT="${SCORER_CHECKPOINT:-$release_scorer}"
   fi
 }

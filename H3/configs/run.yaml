@@ -1,7 +1,7 @@
 # Paths are relative to the repository root. null keeps each script's default.
 common:
   GPU_IDS: null               # e.g. "0,1"
-  DRAFT_FORCING_DIR: ../checkpoint/Draft_Forcing
+  DRAFT_FORCING_DIR: null      # defaults to my/checkpoints/Draft_Forcing_Raven-H3
   H3_MODELS_DIR: null          # defaults to my/models/h3 (see model.yaml)
 
 dataset:

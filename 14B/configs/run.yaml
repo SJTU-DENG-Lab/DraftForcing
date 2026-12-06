@@ -3,7 +3,7 @@
 # EARLY_STOP=1 opts into the score-drop rule for whole-chunk scorer runs.
 common:
   GPU_IDS: null                # e.g. "0,1" for training and batch evaluation
-  DRAFT_FORCING_DIR: ../checkpoint/Draft_Forcing
+  DRAFT_FORCING_DIR: null      # defaults to my/checkpoints/Draft_Forcing_Krea-Realtime-14B
 
 dataset:
   CONFIG: null               # optional override of the stage YAML
