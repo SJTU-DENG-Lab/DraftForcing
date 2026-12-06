@@ -127,13 +127,13 @@ python -m pip install modelscope
 
 **Krea Realtime 14B · VBench**（[论文表 1](https://arxiv.org/html/2611.30328v2#S4.T1)）
 
-| 方法 | VBench 总分 ↑ | Draft 比例 | DiT 加速 | 端到端加速 |
-| --- | ---: | ---: | ---: | ---: |
-| 纯 Target | 84.55 | — | 1.00× | 1.00× |
-| Training-free Draft | 84.57 | 42.86% | 1.38× | 1.35× |
-| **Draft Forcing** | **84.41** | **56.77%** | **1.63×** | **1.57×** |
+| 方法 | VBench 总分 ↑ | SSIM ↑ | PSNR ↑ | LPIPS ↓ | Draft 比例 | DiT 加速 ↑ | 端到端加速 ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 纯 Target | 84.55 | — | — | — | — | 1.00× | 1.00× |
+| Training-free Draft | **84.57** | 0.5982 | 18.61 | 0.3268 | 42.86% | 1.38× | 1.35× |
+| Draft Forcing | 84.41 | **0.6764** | **20.26** | **0.2635** | **56.77%** | **1.63×** | **1.57×** |
 
-加速比以纯 Target 为基准。参考配置的验证阈值为 0.25，累计 RMSE 预算为 1.6。
+SSIM、PSNR 和 LPIPS 以配对的纯 Target 视频为参照，加速比以纯 Target 推理为基准。参考配置的验证阈值为 0.25，累计 RMSE 预算为 1.6。
 
 **RAVEN-H3 · MovieGenVideoBench**（[论文表 2](https://arxiv.org/html/2611.30328v2#S4.T2)）
 

@@ -129,13 +129,13 @@ The examples use a single GPU and save an MP4 at the requested path. See the [in
 
 **Krea Realtime 14B · VBench** ([paper Table 1](https://arxiv.org/html/2611.30328v2#S4.T1))
 
-| Method | VBench total ↑ | Draft ratio | DiT speedup | End-to-end speedup |
-| --- | ---: | ---: | ---: | ---: |
-| Target only | 84.55 | — | 1.00× | 1.00× |
-| Training-free draft | 84.57 | 42.86% | 1.38× | 1.35× |
-| **Draft Forcing** | **84.41** | **56.77%** | **1.63×** | **1.57×** |
+| Method | VBench total ↑ | SSIM ↑ | PSNR ↑ | LPIPS ↓ | Draft ratio | DiT speedup ↑ | End-to-end speedup ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Target only | 84.55 | — | — | — | — | 1.00× | 1.00× |
+| Training-free draft | **84.57** | 0.5982 | 18.61 | 0.3268 | 42.86% | 1.38× | 1.35× |
+| Draft Forcing | 84.41 | **0.6764** | **20.26** | **0.2635** | **56.77%** | **1.63×** | **1.57×** |
 
-Speedups are relative to the target-only run. The reference settings use a verifier threshold of 0.25 and a cumulative RMSE budget of 1.6.
+SSIM, PSNR, and LPIPS compare each video with its target-only counterpart. Speedups are relative to the target-only run. The reference settings use a verifier threshold of 0.25 and a cumulative RMSE budget of 1.6.
 
 **RAVEN-H3 · MovieGenVideoBench** ([paper Table 2](https://arxiv.org/html/2611.30328v2#S4.T2))
 
