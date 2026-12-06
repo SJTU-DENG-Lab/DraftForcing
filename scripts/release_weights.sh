@@ -13,14 +13,16 @@ find_legacy_14b_scorer() {
 
 # Launchers resolve local paths from the repository root.
 select_release_checkpoints() {
-  local repo_name override draft_name scorer_name legacy_local
-  local legacy_dir legacy_draft legacy_scorer
+  local repo_name override draft_name scorer_name
+  local legacy_dir legacy_draft legacy_scorer legacy_override
+  legacy_override="${FINAL_14B_DIR:-}"
   legacy_dir="${FINAL_14B_DIR:-my/checkpoints/final-14B}"
   if [[ "$1" == H3 ]]; then
     repo_name=Draft_Forcing_Raven-H3
     override="${H3_RELEASE_DIR:-${DRAFT_FORCING_DIR:-}}"
     draft_name=RAVEN-H3_Draft.pt
     scorer_name=RAVEN-H3_Verifier.pt
+    legacy_override="${H3_RELEASE_DIR:-$legacy_override}"
     legacy_dir="${H3_RELEASE_DIR:-$legacy_dir/$H3_LEGACY_BUNDLE}"
     legacy_draft=draft_step_0008499.pt
     legacy_scorer="$legacy_dir/scorer_step_0000539.pt"
@@ -43,13 +45,10 @@ select_release_checkpoints() {
   if [[ -s "$release_draft" && -s "$release_scorer" ]]; then
     return 0
   fi
-  # Reuse a complete pair from an older installation without mixing sources.
-  legacy_local=../checkpoint/Draft_Forcing
-  if [[ -z "$override" && -s "$legacy_local/$draft_name" && -s "$legacy_local/$scorer_name" ]]; then
-    release_draft="$legacy_local/$draft_name"
-    release_scorer="$legacy_local/$scorer_name"
-  elif [[ ! -s "$release_draft" && ! -s "$release_scorer" &&
-          -s "$legacy_dir/$legacy_draft" && -s "$legacy_scorer" ]]; then
+  # Legacy filenames are available when a legacy source is explicitly selected.
+  if [[ -n "${MODELSCOPE_REPO:-$legacy_override}" &&
+        ! -s "$release_draft" && ! -s "$release_scorer" &&
+        -s "$legacy_dir/$legacy_draft" && -s "$legacy_scorer" ]]; then
     release_draft="$legacy_dir/$legacy_draft"
     release_scorer="$legacy_scorer"
   fi

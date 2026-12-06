@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><img src="assets/draft-forcing-logo.svg" width="660" alt="Draft Forcing"></h1>
+<h1><img src="assets/draft-forcing-logo.svg" width="600" alt="Draft Forcing"></h1>
 
 <p><strong>Target-guided Speculative Drafting and Learned Verifier for Autoregressive Video Generation</strong></p>
 
@@ -19,7 +19,9 @@ Chenkai Xu<sup>1,*</sup>, Yuji Ren<sup>1,*</sup>, Zihui Liu<sup>1</sup>, Yijie J
 
 </div>
 
-[![观看 Draft Forcing 双语总览](assets/demos/draft-forcing-overview.jpg)](assets/demos/Draft-Forcing-bilingual.mp4)
+<p align="center">
+  <a href="assets/demos/Draft-Forcing-bilingual.mp4"><img src="assets/demos/draft-forcing-overview.jpg" width="760" alt="观看 Draft Forcing 双语总览"></a>
+</p>
 
 [观看完整双语演示（MP4）](assets/demos/Draft-Forcing-bilingual.mp4)
 

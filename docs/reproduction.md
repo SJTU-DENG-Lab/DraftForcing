@@ -13,7 +13,7 @@ Run commands from the repository root after completing [installation](../README.
 | [Krea Realtime 14B](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B) | `SelfForcing14B_Draft.pt`, `SelfForcing14B_Verifier.pt` | `my/checkpoints/Draft_Forcing_Krea-Realtime-14B/` |
 | [RAVEN-H3](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3) | `RAVEN-H3_Draft.pt`, `RAVEN-H3_Verifier.pt` | `my/checkpoints/Draft_Forcing_Raven-H3/` |
 
-Run the target's `setup.sh inference` for a first run. Run `setup.sh release` to fetch only the two release files. Existing pairs under `../checkpoint/Draft_Forcing/` are still discovered. Set `DRAFT_FORCING_DIR` to use a custom directory with the release filenames.
+Run the target's `setup.sh inference` for a first run. Run `setup.sh release` to fetch only the two release files. To reuse a local pair with the filenames above, set `DRAFT_FORCING_DIR` to its directory.
 
 ### Command-line options
 
@@ -151,10 +151,10 @@ SUMMARY="$smoke_dir/results.tsv" \
 
 ## H20 cuBLAS workaround
 
-If 14B BF16 inference on H20 exits with `SIGFPE` using the bundled PyTorch CUDA 12.1 cuBLAS, preload the installed CUDA 12.8 cuBLAS libraries. Set `cuda_lib` to the directory on your machine.
+If BF16 inference on H20 exits with `SIGFPE` using the bundled PyTorch CUDA 12.1 cuBLAS, preload the installed CUDA 12.8 cuBLAS libraries. This works for both 14B inference and two-GPU H3 inference. Set `cuda_lib` to the directory on your machine.
 
 ```bash
-cuda_lib=/usr/local/cuda/targets/x86_64-linux/lib
+cuda_lib=/usr/local/cuda-12.8/targets/x86_64-linux/lib
 
 LD_PRELOAD="$cuda_lib/libcublasLt.so.12:$cuda_lib/libcublas.so.12" \
   ./14B/infer.sh \

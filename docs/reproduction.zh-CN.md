@@ -13,7 +13,7 @@
 | [Krea Realtime 14B](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B) | `SelfForcing14B_Draft.pt`、`SelfForcing14B_Verifier.pt` | `my/checkpoints/Draft_Forcing_Krea-Realtime-14B/` |
 | [RAVEN-H3](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3) | `RAVEN-H3_Draft.pt`、`RAVEN-H3_Verifier.pt` | `my/checkpoints/Draft_Forcing_Raven-H3/` |
 
-首次运行用对应模型的 `setup.sh inference` 准备上游模型和发布权重。只下载 Draft 和 Verifier 时用 `setup.sh release`。脚本也可以复用 `../checkpoint/Draft_Forcing/` 中的完整组合。已有本地权重时，可用 `DRAFT_FORCING_DIR` 指定保留发布文件名的目录。
+首次运行用对应模型的 `setup.sh inference` 准备上游模型和发布权重。只下载 Draft 和 Verifier 时用 `setup.sh release`。如需复用同名的本地权重组合，用 `DRAFT_FORCING_DIR` 指定权重目录。
 
 ### 常用参数
 
@@ -151,10 +151,10 @@ SUMMARY="$smoke_dir/results.tsv" \
 
 ## H20 cuBLAS 兼容设置
 
-若 H20 在使用 PyTorch 自带的 CUDA 12.1 cuBLAS 进行 14B BF16 推理时退出并报 `SIGFPE`，可预加载系统中 CUDA 12.8 的 cuBLAS 库。将 `cuda_lib` 设为实际安装路径。
+若 H20 使用 PyTorch 自带的 CUDA 12.1 cuBLAS 进行 BF16 推理时退出并报 `SIGFPE`，可预加载系统中 CUDA 12.8 的 cuBLAS 库。此设置适用于 14B 推理和 H3 双卡推理。将 `cuda_lib` 设为实际安装路径。
 
 ```bash
-cuda_lib=/usr/local/cuda/targets/x86_64-linux/lib
+cuda_lib=/usr/local/cuda-12.8/targets/x86_64-linux/lib
 
 LD_PRELOAD="$cuda_lib/libcublasLt.so.12:$cuda_lib/libcublas.so.12" \
   ./14B/infer.sh \
