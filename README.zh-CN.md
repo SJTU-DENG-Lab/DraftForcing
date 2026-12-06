@@ -15,7 +15,7 @@ Chenkai Xu<sup>1,*</sup>, Yuji Ren<sup>1,*</sup>, Zihui Liu<sup>1</sup>, Yijie J
 [![Krea 权重](https://img.shields.io/badge/Hugging%20Face-Krea%20Realtime%2014B-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B)
 [![RAVEN 权重](https://img.shields.io/badge/Hugging%20Face-RAVEN--H3-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3)
 
-[视频对比](#视频对比) · [快速开始](#快速开始) · [评测结果](#主要结果) · [发布计划](#发布计划) · [引用](#引用) · [English](README.md)
+[方法](#方法) · [视频对比](#视频对比) · [快速开始](#快速开始) · [评测结果](#主要结果) · [发布计划](#发布计划) · [引用](#引用) · [English](README.md)
 
 </div>
 
@@ -23,7 +23,7 @@ Chenkai Xu<sup>1,*</sup>, Yuji Ren<sup>1,*</sup>, Zihui Liu<sup>1</sup>, Yijie J
 
 [观看完整双语演示（MP4）](assets/demos/Draft-Forcing-bilingual.mp4)
 
-Draft Forcing 使用 1.3B 草稿模型读取目标模型的历史特征，再由学习式验证器决定接受草稿或交给目标模型重生成。在 Krea Realtime 14B 上，论文报告 **1.57× 端到端加速**，VBench 得分为 **84.41**，纯 Target 得分为 **84.55**。
+Draft Forcing 通过目标引导的推测式生成加速自回归视频生成。在 Krea Realtime 14B 上实现 **1.57× 端到端加速**，VBench 得分为 **84.41**，纯 Target 得分为 **84.55**。
 
 ## 发布计划
 
@@ -44,6 +44,16 @@ Draft Forcing 使用 1.3B 草稿模型读取目标模型的历史特征，再由
 
 - [ ] [LightX2V](https://github.com/ModelTC/LightX2V) 推理集成。
 - [ ] [SGLang](https://github.com/sgl-project/sglang) 推理集成。
+
+## 方法
+
+![Draft Forcing 训练流程，展示目标引导的草稿训练和基于在线轨迹的验证器训练](assets/draft-forcing-method.png)
+
+**目标引导的草稿生成。** 1.3B 草稿模型融合目标模型缓存的多层历史特征，提议下一个视频块。
+
+**基于在线轨迹的验证器。** 训练时比较推测生成轨迹中配对的草稿和目标输出，让验证器学习逐帧一致性。生成时，通过验证的块直接加入视频。未通过的块由目标模型重生成，再更新历史和缓存。
+
+[训练流程（论文图 2）](https://arxiv.org/html/2611.30328v2#S1.F2) · [流式推理流程（论文图 3）](https://arxiv.org/html/2611.30328v2#S2.F3)
 
 ## 视频对比
 
@@ -134,15 +144,6 @@ python -m pip install modelscope
 | **Draft Forcing** | 89.74 | 60.41 | 25.96 | 0.6818 | 22.65 | 0.3355 | **51.99%** |
 
 两种方法按 CausVid 协议使用相同的 128 条提示词。Draft 比例为草稿生成帧占全部输出帧的比例。
-
-## 文档
-
-| 任务 | 入口 |
-| --- | --- |
-| 下载发布权重或使用本地检查点 | [推理参考](docs/reproduction.zh-CN.md#推理) |
-| 训练 Draft、Mapper 或 Verifier | [训练指南](docs/reproduction.zh-CN.md#训练) |
-| 复现论文评测 | [评测指南](docs/reproduction.zh-CN.md#评测) |
-| 调整运行和训练配置 | [14B 配置](14B/configs/run.yaml) · [H3 配置](H3/configs/run.yaml) |
 
 ## 引用
 
