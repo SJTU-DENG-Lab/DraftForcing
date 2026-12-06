@@ -2,17 +2,19 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-mode="${1:-draft}"
+mode=draft
 usage() {
-  echo 'Usage: H3/infer.sh [draft|exported]'
-  echo 'Configure the prompt, checkpoints and runtime options in H3/configs/run.yaml.'
+  echo 'Usage: H3/infer.sh [draft|exported] [--gpu ID] [--prompt TEXT | --prompt-index N] [--seed N] [--output FILE]'
+  echo 'For multiple GPUs and custom checkpoints, set options in H3/configs/run.yaml.'
 }
-[[ $# -le 1 ]] || { usage >&2; exit 2; }
-case "$mode" in
-  -h|--help) usage; exit 0 ;;
-  draft|exported) ;;
-  *) usage >&2; exit 2 ;;
+case "${1:-}" in
+  draft|exported) mode="$1"; shift ;;
 esac
+case "${1:-}" in
+  -h|--help) usage; exit 0 ;;
+esac
+source "$ROOT/scripts/infer_options.sh"
+parse_infer_options GPU_IDS "$@"
 source "$ROOT/scripts/load_run_config.sh"
 load_run_config "$ROOT/H3/configs/run.yaml" infer
 if [[ "$mode" == exported ]]; then

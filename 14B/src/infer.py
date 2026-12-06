@@ -39,6 +39,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
     parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--prompt", default="", help="Text prompt for this video")
     parser.add_argument("--prompt-index", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
@@ -235,7 +236,7 @@ def main() -> None:
     ))
     runtime = impl.import_runtime()
     device = torch.device("cuda")
-    prompt_text = impl.read_prompt(a.prompt_index)
+    prompt_text = a.prompt or impl.read_prompt(a.prompt_index)
 
     encoder = impl.load_official_text_encoder(runtime, device)
     with torch.inference_mode():

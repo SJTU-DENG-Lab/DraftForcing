@@ -57,6 +57,6 @@ if [[ -n "$SCORER_CHECKPOINT" ]]; then
 fi
 python "$PACKAGE_DIR/infer.py" \
   --config "$CONFIG" --checkpoint "$FINAL_CHECKPOINT" \
-  --prompt-index "$PROMPT_INDEX" --seed "$SEED" \
+  --prompt "${PROMPT:-}" --prompt-index "$PROMPT_INDEX" --seed "$SEED" \
   --draft-chunks-after-target "$DRAFT_CHUNKS_AFTER_TARGET" \
   --target-draft-steps "$TARGET_DRAFT_STEPS" "${scorer_args[@]}" --output "$OUTPUT"

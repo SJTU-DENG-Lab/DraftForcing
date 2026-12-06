@@ -30,7 +30,7 @@ if [[ "$TARGET_ONLY" == 1 && "$PAIRED_TARGET" == 1 ]]; then
   echo "TARGET_ONLY 和 PAIRED_TARGET 只能开一个" >&2
   exit 1
 fi
-args=(--config "$CONFIG" --prompts-file "$PROMPTS_FILE" --prompt-index "$PROMPT_INDEX" \
+args=(--config "$CONFIG" --prompt "${PROMPT:-}" --prompts-file "$PROMPTS_FILE" --prompt-index "$PROMPT_INDEX" \
   --seed "$SEED" --num-samples "$NUM_SAMPLES" --sample-start "$SAMPLE_START" --output "$OUTPUT")
 args+=(--sampling-seed-policy auto)  # Causal models always use chunk_rng_replay_v1.
 if [[ "$TARGET_ONLY" == 1 ]]; then

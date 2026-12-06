@@ -8,17 +8,18 @@ shift
 stage="${1:-all}"
 
 usage() {
-  local stages='all|models|prompts|eval|release'
+  local stages='inference|models|release|prompts|eval|all'
   [[ "$pipeline" != 14B ]] || stages+='|eval-full'
   echo "Usage: $pipeline/setup.sh [$stages]"
-  echo "  all        Prepare models, prompts, and evaluation assets."
+  echo "  inference  Prepare upstream models and the released Draft and verifier."
   echo "  models     Download model weights and cache LPIPS."
+  echo "  release    Download the Draft and verifier from Hugging Face or reuse a local pair."
   echo "  prompts    Download VidProm training prompts."
   echo "  eval       Prepare the default benchmark for this pipeline."
+  echo "  all        Prepare models, prompts, and evaluation assets."
   if [[ "$pipeline" == 14B ]]; then
     echo "  eval-full  Prepare full 16-dimension VBench, weights and prompt metadata."
   fi
-  echo "  release    Download the Draft and verifier from Hugging Face or reuse a local pair."
 }
 
 setup_eval() {
@@ -31,6 +32,10 @@ profile=full
 if [[ "$stage" != -h && "$stage" != --help ]]; then
   source "$ROOT/scripts/load_run_config.sh"
   load_run_config "$ROOT/$pipeline/configs/run.yaml" setup
+fi
+if [[ "$stage" == inference ]]; then
+  bash scripts/prepare_models.sh "$pipeline" --skip-lpips
+  stage=release
 fi
 case "$stage" in
   -h|--help) usage ;;

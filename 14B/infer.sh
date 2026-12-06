@@ -3,15 +3,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 usage() {
-  echo 'Usage: 14B/infer.sh [--help]'
-  echo 'Set PROMPT_INDEX, SEED, FINAL_CHECKPOINT, SCORER_CHECKPOINT, or OUTPUT via the environment.'
+  echo 'Usage: 14B/infer.sh [--gpu ID] [--prompt TEXT | --prompt-index N] [--seed N] [--output FILE]'
+  echo 'Set FINAL_CHECKPOINT and SCORER_CHECKPOINT to use a custom checkpoint pair.'
 }
-[[ $# -le 1 ]] || { usage >&2; exit 2; }
 case "${1:-}" in
   -h|--help) usage; exit 0 ;;
-  '') ;;
-  *) usage >&2; exit 2 ;;
 esac
+source "$ROOT/scripts/infer_options.sh"
+parse_infer_options CUDA_VISIBLE_DEVICES "$@"
 source "$ROOT/scripts/load_run_config.sh"
 load_run_config "$ROOT/14B/configs/run.yaml" infer
 if [[ "${SCORER_CHECKPOINT:-}" == latest ]]; then

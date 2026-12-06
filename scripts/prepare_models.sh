@@ -70,6 +70,9 @@ if [[ ! -s "$wan_draft/models_t5_umt5-xxl-enc-bf16.pth" &&
   exit 1
 fi
 
+if [[ "${2:-}" == --skip-lpips ]]; then
+  exit 0
+fi
 vgg="$TORCH_HOME/hub/checkpoints/vgg16-397923af.pth"
 if [[ ! -s "$vgg" ]]; then
   python -c 'import lpips; lpips.LPIPS(net="vgg").eval()'
