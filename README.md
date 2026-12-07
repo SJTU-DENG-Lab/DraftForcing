@@ -17,7 +17,7 @@ Chenkai Xu<sup>1,*</sup>, Yuji Ren<sup>1,*</sup>, Zihui Liu<sup>1</sup>, Yijie J
 [![Krea weights](https://img.shields.io/badge/Hugging%20Face-Krea%20Realtime%2014B-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B)
 [![RAVEN weights](https://img.shields.io/badge/Hugging%20Face-RAVEN--H3-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3)
 
-[Method](#method) · [Demos](#demos) · [Quick start](#quick-start) · [Benchmarks](#results) · [Roadmap](#release-and-roadmap) · [Citation](#citation) · [简体中文](README.zh-CN.md)
+[Method](#method) · [Demos](#demos) · [Quick start](#quick-start) · [Training](#training) · [Benchmarks](#results) · [Roadmap](#release-and-roadmap) · [Citation](#citation) · [简体中文](README.zh-CN.md)
 
 </div>
 
@@ -39,7 +39,7 @@ Draft Forcing accelerates autoregressive video generation with target-guided spe
 | ✅ RAVEN-H3 reference inference | [Run the H3 model](#raven-h3) |
 | ✅ Krea Realtime 14B draft and verifier | [Hugging Face model card](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B) |
 | ✅ RAVEN-H3 draft, embedded mapper and verifier | [Hugging Face model card](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3) |
-| ✅ Training recipes for both backbones | [Training guide](docs/reproduction.md#training) |
+| ✅ Training recipes for both backbones | [Training commands](#training) |
 | ✅ VBench and MovieGenVideoBench evaluation | [Evaluation guide](docs/reproduction.md#evaluation) |
 
 The released inference backend is the reference PyTorch implementation.
@@ -124,6 +124,43 @@ python -m pip install modelscope
 ```
 
 The examples use a single GPU and save an MP4 at the requested path. See the [inference reference](docs/reproduction.md#inference) for local weights, seeds, prompt files, and multi-GPU H3.
+
+## Training
+
+After [installation](#install), run your target's commands from the repository root. Set `GPU_IDS` to the devices available for training. Both pipelines build their training trajectories from VidProm prompts.
+
+### Train on Krea Realtime 14B
+
+Build the target trajectories, train the draft, and export it before training the verifier.
+
+```bash
+./14B/setup.sh models
+./14B/setup.sh prompts
+
+export GPU_IDS=0,1
+./14B/train.sh dataset
+./14B/train.sh draft
+CUDA_VISIBLE_DEVICES=0 ./14B/train.sh export
+./14B/train.sh scorer
+```
+
+### Train on RAVEN-H3
+
+Build paired H3 and Wan trajectories, then train the Sol mapper, draft, and verifier in order.
+
+```bash
+python -m pip install modelscope
+./H3/setup.sh models
+./H3/setup.sh prompts
+
+export GPU_IDS=0,1
+./H3/train.sh dataset
+./H3/train.sh mapper
+./H3/train.sh draft
+./H3/train.sh scorer
+```
+
+See [training configurations and checkpoint paths](docs/reproduction.md#training) and [inference with trained checkpoints](docs/reproduction.md#use-a-trained-pair).
 
 ## Results
 

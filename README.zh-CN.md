@@ -15,7 +15,7 @@ Chenkai Xu<sup>1,*</sup>, Yuji Ren<sup>1,*</sup>, Zihui Liu<sup>1</sup>, Yijie J
 [![Krea 权重](https://img.shields.io/badge/Hugging%20Face-Krea%20Realtime%2014B-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B)
 [![RAVEN 权重](https://img.shields.io/badge/Hugging%20Face-RAVEN--H3-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3)
 
-[方法](#方法) · [视频对比](#视频对比) · [快速开始](#快速开始) · [评测结果](#主要结果) · [发布计划](#发布计划) · [引用](#引用) · [English](README.md)
+[方法](#方法) · [视频对比](#视频对比) · [快速开始](#快速开始) · [训练](#训练) · [评测结果](#主要结果) · [发布计划](#发布计划) · [引用](#引用) · [English](README.md)
 
 </div>
 
@@ -37,7 +37,7 @@ Draft Forcing 通过目标引导的推测式生成加速自回归视频生成。
 | ✅ RAVEN-H3 基础推理 | [运行 H3](#raven-h3) |
 | ✅ Krea Realtime 14B Draft 和 Verifier | [Hugging Face 模型卡](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B) |
 | ✅ RAVEN-H3 Draft、内置 Mapper 和 Verifier | [Hugging Face 模型卡](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3) |
-| ✅ 两套模型的训练流程 | [训练指南](docs/reproduction.zh-CN.md#训练) |
+| ✅ 两套模型的训练流程 | [训练命令](#训练) |
 | ✅ VBench 和 MovieGenVideoBench 评测 | [评测指南](docs/reproduction.zh-CN.md#评测) |
 
 当前发布的推理后端为基础 PyTorch 实现。
@@ -122,6 +122,43 @@ python -m pip install modelscope
 ```
 
 示例在单卡上生成 MP4。使用本地权重、种子、提示词文件或多卡 H3 时，见[推理参考](docs/reproduction.zh-CN.md#推理)。
+
+## 训练
+
+完成[安装](#安装)后，在仓库根目录运行对应模型的命令。用 `GPU_IDS` 指定可用的训练设备。两套流程均使用 VidProm 提示词生成训练轨迹。
+
+### 训练 Krea Realtime 14B
+
+先生成目标轨迹，再训练并导出 Draft，最后训练配套的 Verifier。
+
+```bash
+./14B/setup.sh models
+./14B/setup.sh prompts
+
+export GPU_IDS=0,1
+./14B/train.sh dataset
+./14B/train.sh draft
+CUDA_VISIBLE_DEVICES=0 ./14B/train.sh export
+./14B/train.sh scorer
+```
+
+### 训练 RAVEN-H3
+
+先生成配对的 H3 和 Wan 轨迹，再依次训练 Sol Mapper、Draft 和 Verifier。
+
+```bash
+python -m pip install modelscope
+./H3/setup.sh models
+./H3/setup.sh prompts
+
+export GPU_IDS=0,1
+./H3/train.sh dataset
+./H3/train.sh mapper
+./H3/train.sh draft
+./H3/train.sh scorer
+```
+
+更多细节见[训练配置和检查点路径](docs/reproduction.zh-CN.md#训练)与[使用自行训练的权重](docs/reproduction.zh-CN.md#使用自行训练的权重)。
 
 ## 主要结果
 
