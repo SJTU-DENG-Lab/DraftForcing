@@ -15,7 +15,7 @@ Chenkai Xu<sup>1,*</sup>, Yuji Ren<sup>1,*</sup>, Zihui Liu<sup>1</sup>, Yijie J
 [![Krea 权重](https://img.shields.io/badge/Hugging%20Face-Krea%20Realtime%2014B-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Krea-Realtime-14B)
 [![RAVEN 权重](https://img.shields.io/badge/Hugging%20Face-RAVEN--H3-FFD21E?logo=huggingface)](https://huggingface.co/SJTU-DENG-Lab/Draft_Forcing_Raven-H3)
 
-[方法](#方法) · [视频对比](#视频对比) · [快速开始](#快速开始) · [训练](#训练) · [评测结果](#主要结果) · [发布计划](#发布计划) · [引用](#引用) · [English](README.md)
+[方法](#方法) · [视频对比](#视频对比) · [评测结果](#主要结果) · [快速开始](#快速开始) · [训练](#训练) · [发布计划](#发布计划) · [引用](#引用) · [English](README.md)
 
 </div>
 
@@ -74,6 +74,27 @@ Draft Forcing 通过目标引导的推测式生成加速自回归视频生成。
 [![RAVEN-H3 生成的柯基视频同步对比](assets/demos/h3-comparison.gif)](assets/demos/h3-comparison.mp4)
 
 [并排对照 MP4](assets/demos/h3-comparison.mp4) · [Target](assets/demos/h3-target.mp4) · [Draft Forcing](assets/demos/h3-draft-forcing.mp4)
+
+## 主要结果
+
+**Krea Realtime 14B · VBench**（[论文表 1](https://arxiv.org/html/2611.30328v2#S4.T1)）
+
+| 方法 | VBench 总分 ↑ | SSIM ↑ | PSNR ↑ | LPIPS ↓ | Draft 比例 | DiT 加速 ↑ | 端到端加速 ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 纯 Target | 84.55 | — | — | — | — | 1.00× | 1.00× |
+| Training-free Draft | **84.57** | 0.5982 | 18.61 | 0.3268 | 42.86% | 1.38× | 1.35× |
+| Draft Forcing | 84.41 | **0.6764** | **20.26** | **0.2635** | **56.77%** | **1.63×** | **1.57×** |
+
+SSIM、PSNR 和 LPIPS 以配对的纯 Target 视频为参照，加速比以纯 Target 推理为基准。参考配置的验证阈值为 0.25，累计 RMSE 预算为 1.6。
+
+**RAVEN-H3 · MovieGenVideoBench**（[论文表 2](https://arxiv.org/html/2611.30328v2#S4.T2)）
+
+| 方法 | 时序质量 ↑ | 画面质量 ↑ | 文本对齐 ↑ | SSIM ↑ | PSNR ↑ | LPIPS ↓ | Draft 比例 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 纯 Target | 91.13 | 64.33 | 25.96 | — | — | — | — |
+| **Draft Forcing** | 89.74 | 60.41 | 25.96 | 0.6818 | 22.65 | 0.3355 | **51.99%** |
+
+两种方法按 CausVid 协议使用相同的 128 条提示词。Draft 比例为草稿生成帧占全部输出帧的比例。
 
 ## 快速开始
 
@@ -159,27 +180,6 @@ export GPU_IDS=0,1
 ```
 
 更多细节见[训练配置和检查点路径](docs/reproduction.zh-CN.md#训练)与[使用自行训练的权重](docs/reproduction.zh-CN.md#使用自行训练的权重)。
-
-## 主要结果
-
-**Krea Realtime 14B · VBench**（[论文表 1](https://arxiv.org/html/2611.30328v2#S4.T1)）
-
-| 方法 | VBench 总分 ↑ | SSIM ↑ | PSNR ↑ | LPIPS ↓ | Draft 比例 | DiT 加速 ↑ | 端到端加速 ↑ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 纯 Target | 84.55 | — | — | — | — | 1.00× | 1.00× |
-| Training-free Draft | **84.57** | 0.5982 | 18.61 | 0.3268 | 42.86% | 1.38× | 1.35× |
-| Draft Forcing | 84.41 | **0.6764** | **20.26** | **0.2635** | **56.77%** | **1.63×** | **1.57×** |
-
-SSIM、PSNR 和 LPIPS 以配对的纯 Target 视频为参照，加速比以纯 Target 推理为基准。参考配置的验证阈值为 0.25，累计 RMSE 预算为 1.6。
-
-**RAVEN-H3 · MovieGenVideoBench**（[论文表 2](https://arxiv.org/html/2611.30328v2#S4.T2)）
-
-| 方法 | 时序质量 ↑ | 画面质量 ↑ | 文本对齐 ↑ | SSIM ↑ | PSNR ↑ | LPIPS ↓ | Draft 比例 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 纯 Target | 91.13 | 64.33 | 25.96 | — | — | — | — |
-| **Draft Forcing** | 89.74 | 60.41 | 25.96 | 0.6818 | 22.65 | 0.3355 | **51.99%** |
-
-两种方法按 CausVid 协议使用相同的 128 条提示词。Draft 比例为草稿生成帧占全部输出帧的比例。
 
 ## 引用
 
